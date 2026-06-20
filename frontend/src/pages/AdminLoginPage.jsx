@@ -52,7 +52,7 @@ export default function AdminLoginPage() {
         <BackToLandingButton label="Back" to="/" />
         <h1 className="mt-4 text-2xl font-bold text-main">Sign in</h1>
         <p className="mt-2 text-sm text-muted">
-          Admins manage PGs and users. Privileged users review PG deletion requests.
+          Privileged accounts manage PGs and users. Reviewers handle PG deletion requests.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -84,7 +84,7 @@ export default function AdminLoginPage() {
         <div className="mt-6 rounded-xl border border-app bg-card-muted/40 p-4 text-xs text-muted">
           <p className="font-medium text-main">API accounts (backend)</p>
           <ul className="mt-2 space-y-1">
-            <li>Admin — admin@pgxplore.com / Password@123</li>
+            <li>Privileged Account — admin@pgxplore.com / Password@123</li>
             <li>PG Owner — rajesh@example.com / Password@123</li>
             <li>User — ananya@example.com / Password@123</li>
           </ul>

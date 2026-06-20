@@ -79,7 +79,7 @@ export default function AdminUsersPage() {
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="lg:col-span-2">
         <p className="mb-3 text-sm text-muted">
-          Admins manage accounts. Privileged accounts are protected and cannot be removed by normal users.
+          Privileged accounts manage users. Protected accounts cannot be removed by normal users.
         </p>
         <AdminDataTable columns={columns} rows={state.users} searchKeys={['name', 'email', 'role']} searchPlaceholder="Search users…" />
       </div>

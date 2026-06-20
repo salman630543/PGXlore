@@ -85,7 +85,7 @@ export async function apiRequest(path, { method = 'GET', body, params, auth = tr
       json?.message ||
       json?.title ||
       (response.status === 403
-        ? 'You do not have permission for this action. Sign in as Admin or PG Owner.'
+        ? 'You do not have permission for this action. Sign in as a privileged account or PG owner.'
         : response.statusText)
     throw new ApiError(message, response.status, json)
   }

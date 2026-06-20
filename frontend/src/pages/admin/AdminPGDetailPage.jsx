@@ -11,7 +11,7 @@ import VacancyDisplay from '../../components/VacancyDisplay'
 import { useAdmin, useListings } from '../../contexts/AdminContext'
 import { useAuth } from '../../contexts/AuthContext'
 import { formatNoticePeriod } from '../../utils/formatPolicy'
-import { canModifyPg, listingStatusLabel } from '../../utils/pgPermissions'
+import { canModifyPg, isBackendPgOwner, listingStatusLabel } from '../../utils/pgPermissions'
 import { formatUpdatedAt, getStartingRent } from '../../utils/vacancy'
 
 export default function AdminPGDetailPage() {
@@ -21,6 +21,7 @@ export default function AdminPGDetailPage() {
   const { session } = useAuth()
   const pg = useMemo(() => getPGById(id), [id, getPGById])
   const canEdit = pg ? canModifyPg(pg, session) : false
+  const isOwner = isBackendPgOwner(session)
 
   const averageRating = useMemo(() => {
     if (!pg) return null
@@ -38,7 +39,7 @@ export default function AdminPGDetailPage() {
           This PG may have been removed or the link is incorrect.
         </p>
         <Link to="/admin/pgs" className="action-btn action-btn--view mt-5 inline-flex items-center gap-1.5">
-          <FiArrowLeft aria-hidden /> Back to PG Management
+          <FiArrowLeft aria-hidden /> Back to {isOwner ? 'All PGs' : 'PG Management'}
         </Link>
       </div>
     )
@@ -51,10 +52,10 @@ export default function AdminPGDetailPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          to="/admin/pgs"
+          to={isOwner && canEdit ? '/admin/my-pgs' : '/admin/pgs'}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-emphasis transition hover:text-brand-900 dark:hover:text-brand-300"
         >
-          <FiArrowLeft aria-hidden /> Back to PG Management
+          <FiArrowLeft aria-hidden /> Back to {isOwner && canEdit ? 'My PGs' : isOwner ? 'All PGs' : 'PG Management'}
         </Link>
         {canEdit ? (
           <Link

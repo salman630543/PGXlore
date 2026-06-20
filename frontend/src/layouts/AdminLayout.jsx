@@ -4,6 +4,7 @@ import AdminSidebar from '../components/admin/AdminSidebar'
 import AdminTopbar from '../components/admin/AdminTopbar'
 import LogoutConfirmModal from '../components/LogoutConfirmModal'
 import { useAuth } from '../contexts/AuthContext'
+import { isBackendPgOwner } from '../utils/pgPermissions'
 
 const SIDEBAR_COLLAPSED_KEY = 'pgxplore_admin_sidebar_collapsed'
 
@@ -12,6 +13,7 @@ const titles = {
   '/admin/activities': 'Recent Activities',
   '/admin/sharing-overview': 'PG Sharing Overview',
   '/admin/pgs': 'PG Management',
+  '/admin/my-pgs': 'My PGs',
   '/admin/pgs/new': 'Add New PG',
   '/admin/rooms': 'Room Management',
   '/admin/requests': 'Deletion Requests',
@@ -30,6 +32,7 @@ function AdminShell() {
     () => localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1',
   )
   const { session, roleLabel, canAccessAdminPanel, logout } = useAuth()
+  const isOwner = isBackendPgOwner(session)
 
   useEffect(() => {
     localStorage.setItem(SIDEBAR_COLLAPSED_KEY, sidebarCollapsed ? '1' : '0')
@@ -45,8 +48,10 @@ function AdminShell() {
     location.pathname.includes('/edit')
       ? 'Edit PG Details'
       : /^\/admin\/pgs\/\d+$/.test(location.pathname)
-      ? 'PG Details'
-      : titles[location.pathname] || 'Admin'
+        ? 'PG Details'
+        : location.pathname === '/admin/pgs' && isOwner
+          ? 'All PGs'
+          : titles[location.pathname] || 'Privileged Accounts'
 
   const handleLogoutClick = () => setLogoutConfirmOpen(true)
 
@@ -81,7 +86,7 @@ function AdminShell() {
         onStay={() => setLogoutConfirmOpen(false)}
         onLogout={handleLogoutConfirm}
         title="Log out?"
-        message="Do you want to log out and leave the admin panel, or stay signed in?"
+        message="Do you want to log out and leave the privileged accounts panel, or stay signed in?"
       />
     </div>
   )

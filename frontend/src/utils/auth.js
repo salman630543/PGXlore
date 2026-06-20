@@ -8,8 +8,24 @@ export const ROLES = {
 export const ROLE_LABELS = {
   [ROLES.NORMAL]: 'Normal User',
   [ROLES.PRIVILEGED]: 'Privileged User',
-  [ROLES.ADMIN]: 'Admin',
+  [ROLES.ADMIN]: 'Privileged Account',
   [ROLES.PG_OWNER]: 'PG Owner',
+}
+
+export const BACKEND_ROLE_LABELS = {
+  ADMIN: 'Privileged Account',
+  PG_OWNER: 'PG Owner',
+  USER: 'User',
+}
+
+/** User-facing label for a frontend or backend role value. */
+export function formatRoleLabel(role) {
+  if (!role) return 'User'
+  const normalized = String(role)
+  if (ROLE_LABELS[normalized]) return ROLE_LABELS[normalized]
+  if (BACKEND_ROLE_LABELS[normalized]) return BACKEND_ROLE_LABELS[normalized]
+  if (BACKEND_ROLE_LABELS[normalized.toUpperCase()]) return BACKEND_ROLE_LABELS[normalized.toUpperCase()]
+  return normalized
 }
 
 export const SESSION_KEY = 'pgxplore_session'
@@ -20,7 +36,7 @@ export const SESSION_KEY = 'pgxplore_session'
  * and 1 normal user (standard access only).
  */
 export const AUTH_ACCOUNTS = [
-  { id: 'admin-1', name: 'Site Admin', email: 'admin@pgxplore.com', password: 'admin123', role: ROLES.ADMIN, phone: '+91 90000 00001' },
+  { id: 'admin-1', name: 'Site Privileged Account', email: 'admin@pgxplore.com', password: 'admin123', role: ROLES.ADMIN, phone: '+91 90000 00001' },
   { id: 'priv-1', name: 'Arjun Prakash', email: 'arjun@pgxplore.com', password: 'priv123', role: ROLES.PRIVILEGED, phone: '+91 90000 00011' },
   { id: 'priv-2', name: 'Divya Nair', email: 'divya@pgxplore.com', password: 'priv123', role: ROLES.PRIVILEGED, phone: '+91 90000 00012' },
   { id: 'priv-3', name: 'Karthik Sundar', email: 'karthik@pgxplore.com', password: 'priv123', role: ROLES.PRIVILEGED, phone: '+91 90000 00013' },
@@ -70,7 +86,7 @@ export function canRequestPGDeletion(role) {
 /** Staff-area navigation label shown in the main site header. */
 export function getStaffNavLabel(role, backendRole) {
   const resolved = backendRole || role
-  if (role === ROLES.ADMIN || resolved === 'ADMIN') return 'Admin Panel'
+  if (role === ROLES.ADMIN || resolved === 'ADMIN') return 'Privileged Accounts Panel'
   if (role === ROLES.PG_OWNER || resolved === 'PG_OWNER') return 'Owner Dashboard'
   if (role === ROLES.PRIVILEGED || resolved === 'PRIVILEGED') return 'Review Dashboard'
   return null
@@ -79,7 +95,7 @@ export function getStaffNavLabel(role, backendRole) {
 /** Sidebar / panel title for the staff workspace. */
 export function getStaffPanelTitle(role, backendRole) {
   const resolved = backendRole || role
-  if (role === ROLES.ADMIN || resolved === 'ADMIN') return 'Admin Panel'
+  if (role === ROLES.ADMIN || resolved === 'ADMIN') return 'Privileged Accounts Panel'
   if (role === ROLES.PG_OWNER || resolved === 'PG_OWNER') return 'Owner Dashboard'
   if (role === ROLES.PRIVILEGED || resolved === 'PRIVILEGED') return 'Review Dashboard'
   return 'Staff Panel'

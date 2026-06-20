@@ -1,3 +1,5 @@
+import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { FiLogOut } from 'react-icons/fi'
 
 export default function LogoutConfirmModal({
@@ -9,16 +11,30 @@ export default function LogoutConfirmModal({
   stayLabel = 'Stay',
   logoutLabel = 'Log out',
 }) {
+  useEffect(() => {
+    if (!open) return undefined
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previousOverflow
+    }
+  }, [open])
+
   if (!open) return null
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="logout-confirm-title"
+      onClick={onStay}
     >
-      <div className="w-full max-w-sm rounded-2xl border border-app bg-card p-6 text-center shadow-xl">
+      <div
+        className="w-full max-w-sm rounded-2xl border border-app bg-card p-6 text-center shadow-xl"
+        onClick={(event) => event.stopPropagation()}
+      >
         <p className="flex justify-center text-3xl text-brand-emphasis">
           <FiLogOut aria-hidden />
         </p>
@@ -35,6 +51,7 @@ export default function LogoutConfirmModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

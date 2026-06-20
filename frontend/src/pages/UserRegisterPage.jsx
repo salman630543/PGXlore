@@ -7,6 +7,19 @@ import PasswordInput from '../components/PasswordInput'
 import ThemeToggle from '../components/ThemeToggle'
 import { useAuth } from '../contexts/AuthContext'
 
+const ACCOUNT_TYPES = [
+  {
+    value: 'user',
+    label: 'User',
+    description: 'Browse PGs, save listings, and leave reviews.',
+  },
+  {
+    value: 'owner',
+    label: 'PG Owner',
+    description: 'Create and manage your PG listings.',
+  },
+]
+
 export default function UserRegisterPage() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -14,6 +27,7 @@ export default function UserRegisterPage() {
   const returnTo = location.state?.from || '/home'
 
   const [form, setForm] = useState({
+    accountType: 'user',
     name: '',
     email: '',
     password: '',
@@ -82,7 +96,7 @@ export default function UserRegisterPage() {
       email,
       password: form.password,
       phone,
-      role: 'user',
+      role: form.accountType,
     })
     setSubmitting(false)
 
@@ -110,6 +124,8 @@ export default function UserRegisterPage() {
     navigate(returnTo, { replace: true })
   }
 
+  const selectedAccountType = ACCOUNT_TYPES.find((type) => type.value === form.accountType) || ACCOUNT_TYPES[0]
+
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-app px-4 py-10">
       <div className="absolute left-4 top-4 z-20">
@@ -123,7 +139,7 @@ export default function UserRegisterPage() {
         <BackToLandingButton label="Back" />
         <h1 className="mt-4 text-2xl font-bold text-main">Create account</h1>
         <p className="mt-2 text-sm text-muted">
-          Register to save PGs per account, sync across devices, and keep your browsing history.
+          {selectedAccountType.description}
         </p>
 
         <div className="mt-6 flex justify-center">
@@ -142,6 +158,20 @@ export default function UserRegisterPage() {
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <label className="block text-sm">
+            <span className="font-medium text-main">Account type</span>
+            <select
+              value={form.accountType}
+              onChange={(e) => set('accountType', e.target.value)}
+              className="select-app mt-1 w-full"
+            >
+              {ACCOUNT_TYPES.map((type) => (
+                <option key={type.value} value={type.value}>
+                  {type.label}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="block text-sm">
             <span className="font-medium text-main">Full name</span>
             <input

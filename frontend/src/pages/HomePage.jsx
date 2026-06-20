@@ -143,11 +143,38 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mt-12">
-        <h2 className="text-2xl font-bold text-main">Recently Viewed</h2>
-        <div className="mt-4 space-y-3">
-          {recentlyViewed.length > 0 ? (
-            recentlyViewed.map((pg) => (
+      <section className="mt-12 grid gap-6 md:grid-cols-2">
+        <div>
+          <h2 className="text-2xl font-bold text-main">Recently Viewed</h2>
+          <div className="mt-4 space-y-3">
+            {recentlyViewed.length > 0 ? (
+              recentlyViewed.map((pg) => (
+                <Link
+                  key={pg.id}
+                  to={`/pg/${pg.id}`}
+                  state={createNavState('/home')}
+                  onClick={() => saveReturnPath(pg.id, '/home')}
+                  className="card-hover flex items-center justify-between gap-4 rounded-xl border border-app bg-card p-4"
+                >
+                  <div>
+                    <p className="font-semibold text-main">{pg.name}</p>
+                    <p className="text-sm text-muted">{pg.area}</p>
+                  </div>
+                  <span className="shrink-0 text-sm font-semibold text-brand-emphasis">View →</span>
+                </Link>
+              ))
+            ) : (
+              <p className="rounded-xl border border-dashed border-app bg-card px-4 py-5 text-center text-sm text-muted">
+                No recently viewed PGs yet.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <h2 className="text-2xl font-bold text-main">Recently Added</h2>
+          <div className="mt-4 space-y-3">
+            {recentlyAdded.map((pg) => (
               <Link
                 key={pg.id}
                 to={`/pg/${pg.id}`}
@@ -159,35 +186,10 @@ export default function HomePage() {
                   <p className="font-semibold text-main">{pg.name}</p>
                   <p className="text-sm text-muted">{pg.area}</p>
                 </div>
-                <span className="shrink-0 text-sm font-semibold text-brand-emphasis">View →</span>
+                <span className="home-new-badge">New</span>
               </Link>
-            ))
-          ) : (
-            <p className="rounded-xl border border-dashed border-app bg-card px-4 py-5 text-center text-sm text-muted">
-              No recently viewed PGs yet.
-            </p>
-          )}
-        </div>
-      </section>
-
-      <section className="mt-12">
-        <h2 className="text-2xl font-bold text-main">Recently Added</h2>
-        <div className="mt-4 space-y-3">
-          {recentlyAdded.map((pg) => (
-            <Link
-              key={pg.id}
-              to={`/pg/${pg.id}`}
-              state={createNavState('/home')}
-              onClick={() => saveReturnPath(pg.id, '/home')}
-              className="card-hover flex items-center justify-between gap-4 rounded-xl border border-app bg-card p-4"
-            >
-              <div>
-                <p className="font-semibold text-main">{pg.name}</p>
-                <p className="text-sm text-muted">{pg.area}</p>
-              </div>
-              <span className="home-new-badge">New</span>
-            </Link>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 

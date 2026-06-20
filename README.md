@@ -21,14 +21,14 @@ pg_website/
 
 ## Features (User Side — Phase 1)
 
-- **Entry page** — Continue as User or Login as Admin
+- **Entry page** — Continue as User or Login as Privileged Account
 - **Home** — Hero, featured PGs, popular areas, recently updated/added, why PGXplore
 - **Listings** — Search, filters (area, gender, rent, food, AC, vacancies), sort, skeleton loading
 - **PG Detail** — Multi-image gallery, vacancy by sharing type, amenities, food type, reviews, similar PGs
 - **Save PG** — localStorage (no login needed)
 - **Recently viewed** — tracked automatically
 - **Report incorrect info** — modal + localStorage
-- **Admin login** — demo dashboard with listing table
+- **Privileged Accounts login** — demo dashboard with listing table
 - **Mobile responsive** — bottom nav on mobile
 
 ## Vacancy Display
@@ -49,7 +49,7 @@ npm run dev
 
 Open http://localhost:5173
 
-## Admin Demo Login
+## Privileged Accounts Demo Login
 
 - Email: `admin@pgxplore.com`
 - Password: `admin123`

@@ -117,7 +117,7 @@ export default function AdminRequestsPage() {
             </button>
           </div>
         ) : (
-          <span className="text-xs text-muted">Waiting for admin approval</span>
+          <span className="text-xs text-muted">Waiting for privileged accounts approval</span>
         ),
     },
   ]
@@ -218,7 +218,7 @@ export default function AdminRequestsPage() {
       <div className="admin-panel">
         <h1 className="admin-panel-title">PG deletion requests</h1>
         <p className="mt-2 text-sm text-muted">
-          PGs stay listed until an admin approves removal. Pending requests appear in the queue below;
+          PGs stay listed until a privileged account approves removal. Pending requests appear in the queue below;
           approved and rejected requests are kept in history.
         </p>
         {canRequestPGDeletion ? (

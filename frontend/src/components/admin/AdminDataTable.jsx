@@ -49,7 +49,9 @@ export default function AdminDataTable({
           <thead>
             <tr>
               {columns.map((col) => (
-                <th key={col.key}>{col.label}</th>
+                <th key={col.key} className={col.headerClassName}>
+                  {col.label}
+                </th>
               ))}
             </tr>
           </thead>
@@ -64,7 +66,9 @@ export default function AdminDataTable({
               slice.map((row) => (
                 <tr key={row._key ?? row.id}>
                   {columns.map((col) => (
-                    <td key={col.key}>{col.render ? col.render(row) : row[col.key]}</td>
+                    <td key={col.key} className={col.className}>
+                      {col.render ? col.render(row) : row[col.key]}
+                    </td>
                   ))}
                 </tr>
               ))

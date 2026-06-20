@@ -1,17 +1,22 @@
 import { NavLink, Link } from 'react-router-dom'
-import { FiChevronLeft, FiChevronRight, FiExternalLink, FiGrid, FiHome, FiInbox, FiStar, FiTrendingUp, FiUsers } from 'react-icons/fi'
+import { FiBookmark, FiChevronLeft, FiChevronRight, FiExternalLink, FiGrid, FiHome, FiInbox, FiStar, FiTrendingUp, FiUsers } from 'react-icons/fi'
 import { MdKingBed } from 'react-icons/md'
 import { useAdmin } from '../../contexts/AdminContext'
 import { useAuth } from '../../contexts/AuthContext'
+import { isBackendPgOwner } from '../../utils/pgPermissions'
 
 export default function AdminSidebar({ open, onClose, collapsed, onToggleSidebar }) {
-  const { canManageUsers } = useAuth()
+  const { canManageUsers, session } = useAuth()
   const { stats } = useAdmin()
+  const isOwner = isBackendPgOwner(session)
   const pendingRequests = stats.pendingDeletionRequests || 0
 
   const links = [
     { to: '/admin', end: true, label: 'Dashboard', icon: <FiGrid aria-hidden /> },
-    { to: '/admin/pgs', label: 'PG Management', icon: <FiHome aria-hidden /> },
+    isOwner
+      ? { to: '/admin/pgs', label: 'All PGs', icon: <FiHome aria-hidden /> }
+      : { to: '/admin/pgs', label: 'PG Management', icon: <FiHome aria-hidden /> },
+    isOwner && { to: '/admin/my-pgs', label: 'My PGs', icon: <FiBookmark aria-hidden /> },
     { to: '/admin/rooms', label: 'Room Management', icon: <MdKingBed aria-hidden /> },
     {
       to: '/admin/requests',

@@ -42,7 +42,7 @@ function migrateState(state) {
 
 export function loadAdminState() {
   const saved = read()
-  if (saved?.pgs?.length) {
+  if (saved && Array.isArray(saved.pgs)) {
     const migrated = migrateState(saved)
     write(migrated)
     return migrated

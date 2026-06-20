@@ -28,6 +28,7 @@ import UserAccountPage from '../pages/UserAccountPage'
 import UserLoginPage from '../pages/UserLoginPage'
 import UserRegisterPage from '../pages/UserRegisterPage'
 import TermsPage from '../pages/TermsPage'
+import { isBackendPgOwner } from '../utils/pgPermissions'
 
 export default function AppRoutes() {
   return (
@@ -59,7 +60,15 @@ export default function AppRoutes() {
         <Route index element={<AdminOverviewPage />} />
         <Route path="activities" element={<AdminActivitiesPage />} />
         <Route path="sharing-overview" element={<AdminSharingOverviewPage />} />
-        <Route path="pgs" element={<AdminPGListPage />} />
+        <Route path="pgs" element={<AdminPGListPage listScope="all" />} />
+        <Route
+          path="my-pgs"
+          element={
+            <RequireRole allow={(auth) => isBackendPgOwner(auth.session)}>
+              <AdminPGListPage listScope="mine" />
+            </RequireRole>
+          }
+        />
         <Route path="pgs/new" element={<AdminPGFormPage />} />
         <Route path="pgs/:id/edit" element={<AdminPGFormPage />} />
         <Route path="pgs/:id" element={<AdminPGDetailPage />} />

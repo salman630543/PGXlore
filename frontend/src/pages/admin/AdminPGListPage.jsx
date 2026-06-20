@@ -8,6 +8,7 @@ import {
   canModifyPg,
   isBackendPgOwner,
   listingStatusLabel,
+  ownsPg,
 } from '../../utils/pgPermissions'
 import { getSharingLabel, sharingToEntries } from '../../utils/sharingTypes'
 import { getStartingRent } from '../../utils/vacancy'
@@ -24,11 +25,15 @@ function ListingStatusBadge({ pg, pendingDeletion }) {
   return <span className={`admin-badge admin-badge--${tone}`}>{listingStatusLabel(status)}</span>
 }
 
-export default function AdminPGListPage() {
-  const { state, requestPGDeletion, getPendingDeletionRequest } = useAdmin()
+export default function AdminPGListPage({ listScope = 'all' }) {
+  const isMineView = listScope === 'mine'
+  const { state, myListings, requestPGDeletion, getPendingDeletionRequest, listingsLoading, listingsError } =
+    useAdmin()
   const { session, canRequestPGDeletion } = useAuth()
   const { showToast } = useToast()
   const isOwner = isBackendPgOwner(session)
+
+  const sourcePgs = isMineView ? myListings : state.pgs
 
   const handleRequestDeletion = (pg) => {
     if (!canModifyPg(pg, session)) {
@@ -50,14 +55,33 @@ export default function AdminPGListPage() {
   }
 
   const columns = [
-    { key: 'name', label: 'PG Name', render: (row) => <span className="font-medium text-main">{row.name}</span> },
+    {
+      key: 'name',
+      label: 'PG Name',
+      render: (row) => (
+        <div>
+          <span className="font-medium text-main">{row.name}</span>
+          {isOwner && !isMineView ? (
+            <p className="mt-0.5 text-xs">
+              {ownsPg(row, session) ? (
+                <span className="font-medium text-brand-emphasis">Yours</span>
+              ) : (
+                <span className="text-muted">Other owner</span>
+              )}
+            </p>
+          ) : null}
+        </div>
+      ),
+    },
     { key: 'area', label: 'Area' },
     { key: 'gender', label: 'Gender' },
     {
       key: 'sharing',
       label: 'Sharing types',
+      className: 'admin-table-col--sharing',
+      headerClassName: 'admin-table-col--sharing',
       render: (row) => (
-        <div className="sharing-type-chips max-w-[220px]">
+        <div className="sharing-type-chips">
           {sharingToEntries(row.sharing).map((entry) => (
             <span key={entry.type} className="sharing-type-chip">
               {getSharingLabel(entry.type)}
@@ -95,12 +119,14 @@ export default function AdminPGListPage() {
     {
       key: 'actions',
       label: 'Actions',
+      className: 'admin-table-col--actions',
+      headerClassName: 'admin-table-col--actions',
       render: (row) => {
         const pending = getPendingDeletionRequest(row.id)
         const canEdit = canModifyPg(row, session)
         const canDelete = canRequestPGDeletion && canModifyPg(row, session)
         return (
-          <div className="flex flex-wrap gap-2">
+          <div className="admin-table-actions">
             <Link to={`/admin/pgs/${row.id}`} className="action-btn action-btn--view">
               View
             </Link>
@@ -123,30 +149,47 @@ export default function AdminPGListPage() {
     },
   ]
 
-  const rows = state.pgs.map((pg) => ({
+  const rows = sourcePgs.map((pg) => ({
     ...pg,
     _key: pg.id,
     availabilityStatus: pg.availabilityStatus || 'active',
   }))
 
+  const pageDescription = isMineView
+    ? 'PG listings you have added, including those awaiting approval. You can edit or request deletion for these listings only.'
+    : isOwner
+      ? 'Browse all PG listings on the platform. You can view any listing, but only edit or delete PGs that you own.'
+      : 'Add and edit PGs. Owner submissions need privileged accounts approval. Deletion needs reviewer approval — the PG stays active until then.'
+
+  const emptyMessage = listingsError
+    ? 'Could not load listings from the server.'
+    : isMineView
+      ? 'You have no PG listings yet. Click Add New PG to create your first listing.'
+      : isOwner
+        ? 'No PG listings are available on the platform yet.'
+        : 'No records found.'
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">
-          {isOwner
-            ? 'Your PG listings only. New and edited listings need admin approval before they appear on the public site. Deletion also requires reviewer approval.'
-            : 'Add and edit PGs. Owner submissions need admin approval. Deletion needs reviewer approval — the PG stays active until then.'}
-        </p>
-        <Link to="/admin/pgs/new" className="action-btn action-btn--add">
-          <span aria-hidden>＋</span> Add New PG
-        </Link>
+        <p className="text-sm text-muted">{pageDescription}</p>
+        {(isMineView || !isOwner) && (
+          <Link to="/admin/pgs/new" className="action-btn action-btn--add">
+            <span aria-hidden>＋</span> Add New PG
+          </Link>
+        )}
       </div>
-      <AdminDataTable
-        columns={columns}
-        rows={rows}
-        searchKeys={['name', 'area', 'gender']}
-        searchPlaceholder="Search PGs…"
-      />
+      {listingsLoading ? (
+        <p className="text-sm text-muted">Loading PG listings…</p>
+      ) : (
+        <AdminDataTable
+          columns={columns}
+          rows={rows}
+          searchKeys={['name', 'area', 'gender']}
+          searchPlaceholder="Search PGs…"
+          emptyMessage={emptyMessage}
+        />
+      )}
     </div>
   )
 }

@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { FiLogOut, FiTool, FiUser } from 'react-icons/fi'
 import { useAuth } from '../contexts/AuthContext'
 import { redirectToLogin } from '../utils/navigation'
 import BrandLogo from './BrandLogo'
+import LogoutConfirmModal from './LogoutConfirmModal'
 import ThemeToggle from './ThemeToggle'
 
 const links = [
@@ -15,6 +17,7 @@ export default function Header() {
   const location = useLocation()
   const navigate = useNavigate()
   const { session, isAccountUser, isAuthenticated, canAccessAdminPanel, staffNavLabel, logout } = useAuth()
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const hideNav =
     location.pathname === '/' ||
     location.pathname === '/login' ||
@@ -30,6 +33,7 @@ export default function Header() {
 
   const handleLogout = () => {
     logout()
+    setLogoutConfirmOpen(false)
     navigate('/')
   }
 
@@ -91,7 +95,7 @@ export default function Header() {
                 )}
                 <button
                   type="button"
-                  onClick={handleLogout}
+                  onClick={() => setLogoutConfirmOpen(true)}
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-800 transition hover:text-brand-900 dark:text-stone-300 dark:hover:text-brand-400"
                 >
                   <FiLogOut aria-hidden />
@@ -116,6 +120,13 @@ export default function Header() {
           <ThemeToggle />
         </div>
       </div>
+      <LogoutConfirmModal
+        open={logoutConfirmOpen}
+        onStay={() => setLogoutConfirmOpen(false)}
+        onLogout={handleLogout}
+        title="Leave dashboard?"
+        message="Do you want to log out and return to the landing page, or stay signed in?"
+      />
     </header>
   )
 }

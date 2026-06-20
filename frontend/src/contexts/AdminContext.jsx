@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useAuth } from './AuthContext'
 import {
   createPgApi,
   deletePgApi,
@@ -34,8 +35,10 @@ function ensureApiSession() {
 }
 
 export function AdminProvider({ children }) {
+  const { session, bootstrapping } = useAuth()
   const [state, setState] = useState(() => loadAdminState())
   const [apiListings, setApiListings] = useState([])
+  const [myListings, setMyListings] = useState([])
   const [listingsLoading, setListingsLoading] = useState(true)
   const [listingsError, setListingsError] = useState(null)
   const [pgCache, setPgCache] = useState({})
@@ -64,15 +67,22 @@ export function AdminProvider({ children }) {
         session?.backendRole === 'PG_OWNER' || session?.role === ROLES.PG_OWNER
 
       let items
+      let ownedItems = []
       if (isAdmin && session?.accessToken) {
         items = await fetchAdminListings({ size: 200 })
       } else if (isOwner && session?.accessToken) {
-        items = await fetchMyListings()
+        const [allItems, mine] = await Promise.all([
+          fetchAllListings({ size: 200 }),
+          fetchMyListings(),
+        ])
+        items = allItems
+        ownedItems = mine
       } else {
         items = await fetchAllListings({ size: 200 })
       }
 
       setApiListings(items)
+      setMyListings(ownedItems)
       setState((prev) => {
         const next = { ...prev, pgs: items }
         persistAdminState(next)
@@ -81,6 +91,7 @@ export function AdminProvider({ children }) {
     } catch (err) {
       setListingsError(err?.message || 'Could not load listings from server. Showing offline data.')
       setApiListings(pgListings)
+      setMyListings([])
       setState((prev) => {
         const next = { ...prev, pgs: pgListings }
         persistAdminState(next)
@@ -91,15 +102,26 @@ export function AdminProvider({ children }) {
     }
   }, [])
 
+  const listingsSessionKey = [
+    session?.accessToken ?? '',
+    session?.backendRole ?? session?.role ?? '',
+    session?.id ?? '',
+  ].join('|')
+
   useEffect(() => {
+    if (bootstrapping) return
     refreshListings()
-  }, [refreshListings])
+  }, [refreshListings, listingsSessionKey, bootstrapping])
 
   const listings = useMemo(() => apiListings, [apiListings])
 
   const getPGById = useCallback(
-    (id) => getPGByIdFromListings(listings, id) || pgCache[Number(id)] || null,
-    [listings, pgCache],
+    (id) =>
+      getPGByIdFromListings(listings, id) ||
+      getPGByIdFromListings(myListings, id) ||
+      pgCache[Number(id)] ||
+      null,
+    [listings, myListings, pgCache],
   )
 
   const loadPGById = useCallback(
@@ -214,7 +236,7 @@ export function AdminProvider({ children }) {
           reason: reason.trim(),
           status: 'pending',
           requestedById: requestedBy?.id || null,
-          requestedByName: requestedBy?.name || 'Admin',
+          requestedByName: requestedBy?.name || 'Privileged Account',
           requestedAt: new Date().toISOString(),
           resolvedById: null,
           resolvedByName: null,
@@ -393,6 +415,7 @@ export function AdminProvider({ children }) {
   const value = {
     state,
     listings,
+    myListings,
     listingsLoading,
     listingsError,
     refreshListings,

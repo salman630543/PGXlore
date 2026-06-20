@@ -131,7 +131,7 @@ export default function EntryPage() {
                 <FiTool />
               </span>
               <span className="flex-1">
-                <span className="block text-base">{isStaff ? 'Back to Admin Panel' : 'My account'}</span>
+                <span className="block text-base">{isStaff ? 'Back to Privileged Accounts Panel' : 'My account'}</span>
                 <span className="block text-xs font-normal text-muted">
                   Signed in as {session.name}
                 </span>
@@ -182,8 +182,8 @@ export default function EntryPage() {
                   <FiTool />
                 </span>
                 <span className="flex-1">
-                  <span className="block text-base">Staff / admin login</span>
-                  <span className="block text-xs font-normal text-muted">Admin &amp; privileged team access</span>
+                  <span className="block text-base">Privileged Accounts login</span>
+                  <span className="block text-xs font-normal text-muted">Privileged accounts team access</span>
                 </span>
                 <FiArrowRight aria-hidden className="entry-option__arrow text-lg" />
               </button>

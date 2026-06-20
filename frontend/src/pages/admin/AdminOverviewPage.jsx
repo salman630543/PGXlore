@@ -5,7 +5,9 @@ import ActivityList from '../../components/admin/ActivityList'
 import PgSharingOverviewList from '../../components/admin/PgSharingOverviewList'
 import QuickActionsHighlights from '../../components/admin/QuickActionsHighlights'
 import { useAdmin } from '../../contexts/AdminContext'
+import { useAuth } from '../../contexts/AuthContext'
 import { displayCurrency } from '../../utils/displayValue'
+import { isBackendPgOwner } from '../../utils/pgPermissions'
 
 const PREVIEW_LIMIT = 3
 
@@ -52,7 +54,9 @@ function useMatchPanelHeight(sourceRef) {
 export default function AdminOverviewPage() {
   const activitiesRef = useRef(null)
   const pairedHeight = useMatchPanelHeight(activitiesRef)
-  const { stats, state } = useAdmin()
+  const { session } = useAuth()
+  const { stats, state, listingsLoading, listingsError } = useAdmin()
+  const isOwner = isBackendPgOwner(session)
   const activities = state.activities || []
   const pgs = state.pgs || []
   const previewActivities = activities.slice(0, PREVIEW_LIMIT)
@@ -98,9 +102,20 @@ export default function AdminOverviewPage() {
             <Link to="/admin/pgs/new" className="btn-primary text-center">
               Add New PG
             </Link>
-            <Link to="/admin/pgs" className="btn-secondary text-center">
-              PG Management
-            </Link>
+            {isOwner ? (
+              <>
+                <Link to="/admin/pgs" className="btn-secondary text-center">
+                  All PGs
+                </Link>
+                <Link to="/admin/my-pgs" className="btn-secondary text-center">
+                  My PGs
+                </Link>
+              </>
+            ) : (
+              <Link to="/admin/pgs" className="btn-secondary text-center">
+                PG Management
+              </Link>
+            )}
             <Link to="/admin/requests" className="btn-secondary text-center">
               Requests
             </Link>
@@ -118,15 +133,26 @@ export default function AdminOverviewPage() {
           <div className="flex flex-wrap items-center gap-3">
             <ShowMoreLink to="/admin/sharing-overview" total={pgs.length} />
             <Link to="/admin/pgs" className="text-sm text-brand-emphasis hover:underline">
-              Manage PGs
+              {isOwner ? 'Browse all PGs' : 'Manage PGs'}
             </Link>
           </div>
         </div>
         <p className="mt-1 text-sm text-muted">
-          Configured sharing types and starting rent across your listings.
+          {isOwner
+            ? 'Configured sharing types and starting rent across all listings on the platform.'
+            : 'Configured sharing types and starting rent across your listings.'}
         </p>
         <div className="mt-3">
-          <PgSharingOverviewList pgs={previewPgs} />
+          {listingsLoading ? (
+            <p className="text-sm text-muted">Loading PG listings…</p>
+          ) : (
+            <PgSharingOverviewList
+              pgs={previewPgs}
+              emptyMessage={
+                listingsError ? 'Could not load listings from the server.' : undefined
+              }
+            />
+          )}
         </div>
         {pgs.length > PREVIEW_LIMIT ? (
           <div className="mt-3 border-t border-app pt-3">

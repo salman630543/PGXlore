@@ -4,13 +4,17 @@ import { FiArrowLeft } from 'react-icons/fi'
 import PgSharingOverviewList from '../../components/admin/PgSharingOverviewList'
 import AdminScrollPanel from '../../components/admin/AdminScrollPanel'
 import { useAdmin } from '../../contexts/AdminContext'
+import { useAuth } from '../../contexts/AuthContext'
 import { useIncrementalList } from '../../hooks/useIncrementalList'
+import { isBackendPgOwner } from '../../utils/pgPermissions'
 
 const PAGE_SIZE = 5
 
 export default function AdminSharingOverviewPage() {
   const scrollRef = useRef(null)
+  const { session } = useAuth()
   const { state } = useAdmin()
+  const isOwner = isBackendPgOwner(session)
   const pgs = state.pgs || []
   const { visibleItems, hasMore, sentinelRef, total, loadedCount } = useIncrementalList(
     pgs,
@@ -30,10 +34,14 @@ export default function AdminSharingOverviewPage() {
       <AdminScrollPanel
         ref={scrollRef}
         title="PG sharing overview"
-        subtitle={`Showing ${loadedCount} of ${total} ${total === 1 ? 'PG' : 'PGs'}. Scroll inside the card to load more.`}
+        subtitle={
+          isOwner
+            ? `Showing ${loadedCount} of ${total} approved ${total === 1 ? 'listing' : 'listings'} on the platform. Scroll inside the card to load more.`
+            : `Showing ${loadedCount} of ${total} ${total === 1 ? 'PG' : 'PGs'}. Scroll inside the card to load more.`
+        }
         headerActions={
           <Link to="/admin/pgs" className="text-sm text-brand-emphasis hover:underline">
-            Manage PGs
+            {isOwner ? 'Browse all PGs' : 'Manage PGs'}
           </Link>
         }
         footer={

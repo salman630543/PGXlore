@@ -128,7 +128,7 @@ export default function AdminPGFormPage() {
     if (!isEdit || loadingPg || !pgRecord || !session) return
     if (!canModifyPg(pgRecord, session)) {
       showToast('You can only edit PG listings that you own.', 'error')
-      navigate('/admin/pgs', { replace: true })
+      navigate(isBackendPgOwner(session) ? '/admin/my-pgs' : '/admin/pgs', { replace: true })
     }
   }, [isEdit, loadingPg, pgRecord, session, navigate, showToast])
 
@@ -190,12 +190,15 @@ export default function AdminPGFormPage() {
 
   const [submitting, setSubmitting] = useState(false)
 
+  const ownerAccount = isBackendPgOwner(session)
+  const pgListPath = ownerAccount ? '/admin/my-pgs' : '/admin/pgs'
+
   const handleBack = () => {
     if (window.history.length > 1) {
       navigate(-1)
       return
     }
-    navigate(isEdit ? '/admin/pgs' : '/admin')
+    navigate(isEdit ? pgListPath : '/admin')
   }
 
   const handleSubmit = async (e) => {
@@ -267,7 +270,7 @@ export default function AdminPGFormPage() {
         await updatePG(pgRecord.id, payload)
         showToast(
           ownerSubmitting
-            ? 'Changes submitted for admin approval.'
+            ? 'Changes submitted for privileged accounts approval.'
             : 'PG updated.',
         )
       } else if (isEdit) {
@@ -277,11 +280,11 @@ export default function AdminPGFormPage() {
         await addPG(payload)
         showToast(
           ownerSubmitting
-            ? 'PG submitted for admin approval. It will appear on the site once approved.'
+            ? 'PG submitted for privileged accounts approval. It will appear on the site once approved.'
             : 'PG added.',
         )
       }
-      navigate('/admin/pgs')
+      navigate(pgListPath)
     } catch (err) {
       const message =
         err?.message ||
@@ -296,7 +299,7 @@ export default function AdminPGFormPage() {
 
   if (isEdit && loadingPg) {
     return (
-      <div>
+      <div className="admin-form-page">
         <button
           type="button"
           onClick={handleBack}
@@ -313,7 +316,7 @@ export default function AdminPGFormPage() {
 
   if (isEdit && !pgRecord) {
     return (
-      <div>
+      <div className="admin-form-page">
         <button
           type="button"
           onClick={handleBack}
@@ -332,7 +335,7 @@ export default function AdminPGFormPage() {
   }
 
   return (
-    <div>
+    <div className="admin-form-page">
       <button
         type="button"
         onClick={handleBack}
@@ -340,7 +343,7 @@ export default function AdminPGFormPage() {
       >
         <FiArrowLeft aria-hidden /> Back
       </button>
-      <form onSubmit={handleSubmit} className="admin-panel max-w-4xl">
+      <form onSubmit={handleSubmit} className="admin-panel admin-panel--fit">
       <h2 className="admin-panel-title">{isEdit ? 'Edit PG Details' : 'Add New PG'}</h2>
 
       <div className="admin-form-grid">
@@ -550,7 +553,7 @@ export default function AdminPGFormPage() {
         </div>
       </div>
 
-      <div className="mt-6 flex gap-3">
+      <div className="mt-6 flex flex-wrap gap-3">
         <button type="submit" className="btn-primary" disabled={submitting}>
           {submitting ? 'Saving…' : isEdit ? 'Save changes' : 'Create PG'}
         </button>

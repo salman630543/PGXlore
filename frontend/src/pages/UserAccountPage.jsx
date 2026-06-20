@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import BackButton from '../components/BackButton'
 import EmptyState from '../components/EmptyState'
+import LogoutConfirmModal from '../components/LogoutConfirmModal'
 import PGCard from '../components/PGCard'
 import { useToast } from '../components/Toast'
 import { fetchFavoritesApi } from '../api/favorites'
 import { fetchUserSummaryApi } from '../api/users'
 import { useAuth } from '../contexts/AuthContext'
+import { formatRoleLabel } from '../utils/auth'
 
 export default function UserAccountPage() {
   const navigate = useNavigate()
@@ -15,6 +17,7 @@ export default function UserAccountPage() {
   const [summary, setSummary] = useState(null)
   const [savedPGs, setSavedPGs] = useState([])
   const [loading, setLoading] = useState(true)
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
 
   useEffect(() => {
     if (!isAccountUser) return
@@ -46,6 +49,7 @@ export default function UserAccountPage() {
 
   const handleLogout = () => {
     logout()
+    setLogoutConfirmOpen(false)
     showToast('Signed out.')
     navigate('/')
   }
@@ -58,7 +62,7 @@ export default function UserAccountPage() {
           <h1 className="text-3xl font-bold text-main">My account</h1>
           <p className="mt-2 text-muted">Your profile and saved PGs are stored on the server per account.</p>
         </div>
-        <button type="button" onClick={handleLogout} className="btn-secondary">
+        <button type="button" onClick={() => setLogoutConfirmOpen(true)} className="btn-secondary">
           Sign out
         </button>
       </div>
@@ -98,7 +102,7 @@ export default function UserAccountPage() {
               </div>
               <div>
                 <dt className="text-muted">Account type</dt>
-                <dd className="font-medium text-main">{summary?.role || session?.backendRole || 'USER'}</dd>
+                <dd className="font-medium text-main">{formatRoleLabel(summary?.role || session?.backendRole || 'USER')}</dd>
               </div>
             </dl>
           </section>
@@ -127,6 +131,13 @@ export default function UserAccountPage() {
           </section>
         </>
       )}
+      <LogoutConfirmModal
+        open={logoutConfirmOpen}
+        onStay={() => setLogoutConfirmOpen(false)}
+        onLogout={handleLogout}
+        title="Leave dashboard?"
+        message="Do you want to log out and return to the landing page, or stay signed in?"
+      />
     </div>
   )
 }

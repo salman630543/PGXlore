@@ -7,7 +7,7 @@ import {
   registerApi,
 } from '../api/auth'
 import {
-  ROLE_LABELS,
+  formatRoleLabel,
   ROLES,
   authenticate,
   canAccessAdminPanel,
@@ -129,7 +129,7 @@ export function AuthProvider({ children }) {
     return {
       session,
       role,
-      roleLabel: role ? ROLE_LABELS[role] : null,
+      roleLabel: role ? formatRoleLabel(session?.backendRole || role) : null,
       isAuthenticated: Boolean(session),
       isAccountUser: Boolean(session?.accessToken),
       isNormalUser: role === ROLES.NORMAL,
